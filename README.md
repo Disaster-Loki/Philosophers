@@ -19,6 +19,29 @@ This repository includes both the **mandatory** multithreaded implementation (`p
 - **Accurate Millisecond Timing**: Custom `current_time()` and `strac_usleep()` helpers using `gettimeofday()` to prevent oversleeping and detect deaths promptly.
 - **Colorized Simulation Logs**: Clear ANSI-colored status output (`has taken a fork`, `is eating`, `is sleeping`, `is thinking`, `died`).
 
+## Concurrency Model & Flowchart
+
+![Philosophers Synchronization Diagram](./docs/philosophers_diagram.png)
+
+```mermaid
+flowchart TD
+    Start["Initialize Table, Forks & Monitor"] --> Spawn["Spawn N Philosopher Threads / Processes"]
+    Spawn --> Loop{"Simulation Active?"}
+    Loop -->|"Even/Odd Stagger"| Forks["Acquire Left & Right Forks<br/>(pthread_mutex_lock / sem_wait)"]
+    Forks --> Eat["Update Last Meal & Eat<br/>(time_to_eat ms)"]
+    Eat --> Drop["Release Both Forks"]
+    Drop --> Sleep["Sleep (time_to_sleep ms)"]
+    Sleep --> Think["Think"]
+    Think --> Loop
+
+    Monitor["Monitor Check"] -->|"now - last_meal > time_to_die"| Died["Log Death & Stop Simulation"]
+    Monitor -->|"All ate >= must_eat"| Done["Stop Simulation Cleanly"]
+```
+
+## Demonstration
+
+![Philosophers Terminal Demo](./docs/philosophers_demo.png)
+
 ## Instructions
 
 ### Prerequisites
@@ -81,6 +104,7 @@ Both binaries take the same command-line arguments:
 
 - `philo/` — Mandatory multithreaded simulation (`main.c`, `philo.h`, `philo_init.c`, `philo_stages.c`, `stages.c`, `stages_utils.c`, `error_handler.c`, `utils.c`, `Makefile`).
 - `philo_bonus/` — Bonus multiprocess + semaphore simulation (`*_bonus.c`, `philo_bonus.h`, `Makefile`).
+- `docs/` — Architecture diagram and terminal demonstration visuals.
 
 ## Resources
 
@@ -91,4 +115,4 @@ Both binaries take the same command-line arguments:
 
 ### AI Usage
 
-AI tools were used occasionally to diagnose potential data-race / deadlock scenarios between threads and processes and to structure and draft this `README.md`. All simulation code and synchronization logic were written and verified by the author.
+AI tools were used occasionally to diagnose potential data-race / deadlock scenarios between threads and processes and to structure and draft this `README.md` and visual diagrams. All simulation code and synchronization logic were written and verified by the author.
